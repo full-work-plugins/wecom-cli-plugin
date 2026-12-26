@@ -25,6 +25,12 @@ for suffix in ('setup', 'use'):
     text = (ROOT / 'skills' / skill / 'SKILL.md').read_text(encoding='utf-8')
     assert re.search(rf'^name: {re.escape(skill)}$', text, re.M), skill
     assert len(text.splitlines()) < 500
+    for command in ('auth show --help', 'auth show --status', 'auth show --auth-status'):
+        assert f'wecom-cli {command}' in text, (skill, command)
+    assert 'unauthorized' in text and '`authorized`' in text, skill
+    if suffix == 'setup':
+        for command in ('auth --help', 'auth init --help', 'init --help', 'init --noninteractive'):
+            assert f'wecom-cli {command}' in text, (skill, command)
 notice = (ROOT / 'THIRD-PARTY-NOTICES.md').read_text(encoding='utf-8')
 assert 'zai-org/zcode-plugins' in notice and '0cc58d6' in notice
 source = json.loads((ROOT / 'zcode.lock.json').read_text(encoding='utf-8'))
