@@ -27,4 +27,10 @@ for suffix in ('setup', 'use'):
     assert len(text.splitlines()) < 500
 notice = (ROOT / 'THIRD-PARTY-NOTICES.md').read_text(encoding='utf-8')
 assert 'zai-org/zcode-plugins' in notice and '0cc58d6' in notice
+source = json.loads((ROOT / 'zcode.lock.json').read_text(encoding='utf-8'))
+assert source['commit'] in notice and source['path'] == f'plugins/{name}'
+for rel in ('package.json', 'dsh/package.json', 'gemini-extension.json', '.antigravity-plugin/plugin.json',
+            '.cursor-plugin/plugin.json', '.trae-plugin/plugin.json', '.codebuddy-plugin/plugin.json'):
+    host = json.loads((ROOT / rel).read_text(encoding='utf-8'))
+    assert host['name'] == name and host['version'] == version, rel
 print(f'{name} v{version}: package validated')
