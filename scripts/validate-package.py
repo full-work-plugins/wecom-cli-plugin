@@ -31,6 +31,16 @@ for suffix in ('setup', 'use'):
     if suffix == 'setup':
         for command in ('auth --help', 'auth init --help', 'init --help', 'init --noninteractive'):
             assert f'wecom-cli {command}' in text, (skill, command)
+    else:
+        # 对照企微 CLI 0.1.9 的普通文档方法定义，防止示例误用不支持的检索命令。
+        assert 'wecom-cli doc search --json' not in text
+        assert 'wecom-cli doc get_doc_content --schema' in text
+        examples = re.findall(r"^ +wecom-cli doc get_doc_content --json '([^']+)'$", text, re.M)
+        assert len(examples) == 2, '需要首查和续查两个示例'
+        first, followup = map(json.loads, examples)
+        assert set(first) == {'docid', 'type'} and first['docid'] and first['type'] == 2
+        assert followup.get('task_id') and followup == {**first, 'task_id': followup['task_id']}
+        assert 'task_done=false' in text and 'task_done=true' in text
 notice = (ROOT / 'THIRD-PARTY-NOTICES.md').read_text(encoding='utf-8')
 assert 'zai-org/zcode-plugins' in notice and '0cc58d6' in notice
 source = json.loads((ROOT / 'zcode.lock.json').read_text(encoding='utf-8'))
